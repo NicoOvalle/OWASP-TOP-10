@@ -138,5 +138,10 @@ test('Errores genéricos · la referencia de respuesta correlaciona el registro 
   assert.deepEqual(logs, [{ ref: body.ref, operation: 'profile.read', code: 'SQLITE_BUSY' }]);
 });
 
-// Añade aquí una prueba adicional de borde y nombra el control que verifica.
-// Skills framework by: INDESAP SAS V1.0.0
+test('PS-03 · borde: se acepta el ID 1 y se rechazan formatos numéricos alternativos', async t => {
+  const call = await startFixture(t, { principal: 'ana' });
+  assert.equal((await call('/invoices/1')).status, 200);
+  for (const id of ['-1', '1.0', '1e2', '+1']) {
+    assert.deepEqual(await call('/invoices/' + id), invalidRequest, 'ID de prueba: ' + id);
+  }
+});
